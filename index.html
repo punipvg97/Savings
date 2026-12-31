@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaviPro — All-in-One Savings, Ledger & Investments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-btn.active {
+      background-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.3);
+    }
+    .tab-btn:not(.active) {
+      color: #475569;
+    }
+    .tab-btn:not(.active):hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .day-cell {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .day-cell:hover {
+      transform: translateY(-1px);
+    }
+    .day-cell.saved {
+      background-color: #059669;
+      border-color: #047857;
+      color: #ffffff;
+    }
+    .day-cell.saved:hover {
+      background-color: #047857;
+    }
+    input[type="range"] { accent-color: #059669; }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white flex items-center justify-center shadow-sm font-extrabold text-base">
+          S
+        </div>
+        <div>
+          <span class="font-extrabold text-slate-900 text-base tracking-tight block leading-none">SaviPro</span>
+          <span class="text-[11px] text-slate-500 font-medium hidden sm:block mt-0.5">365 Savings · Ledger · Wealth</span>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70" aria-label="Main navigation">
+        <button data-tab="overview" class="tab-btn active px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Overview
+        </button>
+        <button data-tab="daily365" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="calendar-check-2" class="w-4 h-4"></i> 365-Day Saving
+        </button>
+        <button data-tab="ledger" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="wallet" class="w-4 h-4"></i> Overall Saving
+        </button>
+        <button data-tab="investments" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="trending-up" class="w-4 h-4"></i> Investments
+        </button>
+        <button data-tab="tools" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Tools & Backup
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="headerSyncPill" title="Cloud Sync Settings" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition-colors">
+          <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="headerSyncLabel">Local Only</span>
+        </button>
+        <select id="currencySelect" aria-label="Currency" class="text-xs sm:text-sm font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="INR">₹ INR</option>
+          <option value="USD">$ USD</option>
+          <option value="EUR">€ EUR</option>
+          <option value="GBP">£ GBP</option>
+        </select>
+        <button id="headerQuickEntryBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-lg shadow-sm transition-colors flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Add Entry</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Navigation -->
+    <div class="lg:hidden border-t border-slate-100 bg-white px-3 py-2 overflow-x-auto no-scrollbar">
+      <div class="flex items-center gap-1.5 min-w-max">
+        <button data-tab="overview" class="tab-btn active px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Overview
+        </button>
+        <button data-tab="daily365" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5">
+          <i data-lucide="calendar-check-2" class="w-3.5 h-3.5"></i> 365-Day Saving
+        </button>
+        <button data-tab="ledger" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5">
+          <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Overall Saving
+        </button>
+        <button data-tab="investments" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5">
+          <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Investments
+        </button>
+        <button data-tab="tools" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tools
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="tab-overview" class="tab-panel fade-in space-y-6">
+      <!-- Net Worth Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+          <p class="text-emerald-300 text-xs font-semibold uppercase tracking-wider">SaviPro Net Worth Snapshot</p>
+          <h1 id="ovNetWorth" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1">₹0</h1>
+          <p id="ovNetWorthBreakdown" class="text-xs sm:text-sm text-slate-300 mt-1.5">Accounts + Investments + Lent − Borrowings</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-jump="daily365" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+            <i data-lucide="calendar-check-2" class="w-4 h-4"></i> Mark Today's 365
+          </button>
+          <button data-jump="ledger" class="bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+            <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Open Ledger
+          </button>
+          <button data-jump="investments" class="bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+            <i data-lucide="trending-up" class="w-4 h-4"></i> Investments
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Main KPIs -->
+      <div id="ovKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-4">
+            <h2 class="text-base font-semibold text-slate-900">Wealth Distribution</h2>
+            <p class="text-xs text-slate-500">How your money is split across Accounts, 365-Day Vault & Investments</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="ovWealthChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-4">
+            <h2 class="text-base font-semibold text-slate-900">Lend, Borrowings & Bad Debts</h2>
+            <p class="text-xs text-slate-500">Track money owed to you, money you owe, and friend bad debts</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="ovDebtChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Summaries -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3 gap-2">
+            <h2 class="text-base font-semibold text-slate-900">Your Accounts</h2>
+            <div class="flex items-center gap-2">
+              <button data-open-add-account class="text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Account
+              </button>
+              <button data-jump="ledger" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Manage →</button>
+            </div>
+          </div>
+          <div id="ovAccountsList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-semibold text-slate-900">Recent Ledger Activity</h2>
+            <button data-jump="ledger" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">View all →</button>
+          </div>
+          <div id="ovRecentTx" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 365-DAY DAILY SAVING ==================== -->
+    <section id="tab-daily365" class="tab-panel hidden fade-in space-y-5">
+      <!-- Progress Hero -->
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-5 sm:p-6 text-white shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold">1 to 365 Challenge</span>
+              <span id="d365CountBadge" class="text-xs text-emerald-100 font-medium">0 / 365 days saved</span>
+            </div>
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <h2 id="d365SavedAmt" class="text-3xl font-extrabold">₹0</h2>
+              <span id="d365TargetAmt" class="text-sm text-emerald-100">of ₹66,795 full-year target</span>
+            </div>
+            <div class="w-full sm:w-96 bg-white/20 rounded-full h-2.5 overflow-hidden">
+              <div id="d365ProgressBar" class="bg-white h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div class="bg-white/15 backdrop-blur-xs rounded-xl px-3.5 py-2 border border-white/20 flex items-center gap-2">
+              <div class="min-w-0 flex-1">
+                <label for="d365AccountSelect" class="block text-[10px] uppercase tracking-wider text-emerald-100 font-semibold">Saving Into Account</label>
+                <select id="d365AccountSelect" class="bg-transparent text-white text-sm font-semibold focus:outline-none w-full mt-0.5 [&>option]:text-slate-900"></select>
+              </div>
+              <button data-open-add-account title="Add New Account" class="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white transition-colors shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <button id="d365MarkNextBtn" class="bg-white text-emerald-700 hover:bg-emerald-50 font-semibold text-sm px-4 py-3 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-1.5 shrink-0">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i> Mark Next Day
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-d365-filter="all" class="d365-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white">All (365)</button>
+          <button data-d365-filter="saved" class="d365-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Saved</button>
+          <button data-d365-filter="unmarked" class="d365-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Remaining</button>
+
+          <select id="d365RangeSelect" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">Days 1 – 365 (All)</option>
+            <option value="1-50">Days 1 – 50</option>
+            <option value="51-100">Days 51 – 100</option>
+            <option value="101-150">Days 101 – 150</option>
+            <option value="151-200">Days 151 – 200</option>
+            <option value="201-250">Days 201 – 250</option>
+            <option value="251-300">Days 251 – 300</option>
+            <option value="301-365">Days 301 – 365</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input id="d365JumpInput" type="number" min="1" max="365" placeholder="Amount / Day (1-365)" class="w-44 text-xs px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button id="d365ToggleSpecificBtn" class="text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg transition-colors">Mark / Unmark</button>
+        </div>
+      </div>
+
+      <!-- Instruction Tip + Account Breakdown -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 px-1">
+        <p class="flex items-center gap-1.5">
+          <i data-lucide="info" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <span>Tap any box to <strong>mark</strong> that day's saving into your selected account. Tap a green box again anytime to <strong>unmark (withdraw)</strong> it and deduct it back from that account.</span>
+        </p>
+        <span id="d365RemainingSummary" class="font-semibold text-slate-700 shrink-0">Remaining: ₹0</span>
+      </div>
+
+      <!-- 1 to 365 Interactive Grid -->
+      <div id="d365Grid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12 gap-2"></div>
+    </section>
+
+    <!-- ==================== TAB 3: OVERALL SAVING & LEDGER ==================== -->
+    <section id="tab-ledger" class="tab-panel hidden fade-in space-y-6">
+      <!-- Accounts Section -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Accounts & Wallets</h2>
+            <p class="text-xs text-slate-500">Live balances across all your account types (includes 365-Day deposits)</p>
+          </div>
+          <button id="openAddAccountBtn" class="text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Account
+          </button>
+        </div>
+        <div id="ledgerAccountsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+      </div>
+
+      <!-- Summary Strip for Credit / Debit / Lend / Borrow / Bad Debt -->
+      <div id="ledgerSummaryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5" id="ledgerTypeTabs">
+            <button data-ltype="all" class="ltype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white">All</button>
+            <button data-ltype="credit" class="ltype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Credit</button>
+            <button data-ltype="debit" class="ltype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Debit</button>
+            <button data-ltype="lend" class="ltype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Lend</button>
+            <button data-ltype="borrow" class="ltype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Borrowings</button>
+            <button data-ltype="bad_debt" class="ltype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Friends (Bad Debts)</button>
+          </div>
+          <button id="ledgerAddEntryBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> New Entry
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="ledgerSearchInput" type="text" placeholder="Search person, note, category..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <select id="ledgerAccountFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          <select id="ledgerCategoryFilter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        </div>
+      </div>
+
+      <!-- Ledger Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Details / Person</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4">Account</th>
+                <th class="py-3 px-4">Type & Status</th>
+                <th class="py-3 px-4 text-right">Amount</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: INVESTMENTS OVERVIEW ==================== -->
+    <section id="tab-investments" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Investments Overview</h2>
+          <p class="text-xs text-slate-500">All your Mutual Funds, Stocks, FDs, RDs, Gold, PPF & Crypto in one view</p>
+        </div>
+        <button id="openAddInvBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-1.5 shrink-0">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Add Investment
+        </button>
+      </div>
+
+      <!-- Investment KPIs -->
+      <div id="invKpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <!-- Daily & Monthly SIP Calculator (with Existing Holding & Avg % Support) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="calculator" class="w-4 h-4 text-emerald-600"></i> Daily &amp; Monthly SIP Calculator
+            </h3>
+            <p class="text-xs text-slate-500">Calculate Daily or Monthly SIP growth, link an existing holding, or set Avg Return %</p>
+          </div>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start">
+            <button data-invsip-freq="daily" class="invsip-freq-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-emerald-700 shadow-sm">Daily SIP</button>
+            <button data-invsip-freq="monthly" class="invsip-freq-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600">Monthly SIP</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="sm:col-span-2">
+              <label for="invCalcLinkSelect" class="block text-xs font-medium text-slate-600 mb-1">Link to Existing Investment (Optional — Auto-fills Corpus &amp; Avg %)</label>
+              <select id="invCalcLinkSelect" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+            </div>
+            <div>
+              <label id="invCalcAmtLabel" for="invCalcAmt" class="block text-xs font-medium text-slate-600 mb-1">Daily SIP Amount</label>
+              <input id="invCalcAmt" type="number" min="10" step="10" value="200" class="w-full px-3 py-2 text-sm font-semibold border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="invCalcExisting" class="block text-xs font-medium text-slate-600 mb-1">Existing Invested / Corpus</label>
+              <input id="invCalcExisting" type="number" min="0" step="500" value="0" class="w-full px-3 py-2 text-sm font-semibold border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="invCalcRate" class="block text-xs font-medium text-slate-600">Avg Return (% p.a.)</label>
+                <button id="invCalcUsePortfolioAvgBtn" type="button" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700">Use Portfolio Avg</button>
+              </div>
+              <input id="invCalcRate" type="number" min="0" max="50" step="0.5" value="12" class="w-full px-3 py-2 text-sm font-semibold border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label for="invCalcYears" class="block text-xs font-medium text-slate-600 mb-1">Time Period (Years)</label>
+              <input id="invCalcYears" type="number" min="1" max="35" step="1" value="5" class="w-full px-3 py-2 text-sm font-semibold border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200/70">
+                <p class="text-[10px] font-medium text-slate-500 uppercase">Total Invested</p>
+                <p id="invCalcInvestedOut" class="text-sm font-bold text-slate-900 mt-0.5 truncate">₹0</p>
+              </div>
+              <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-200/70">
+                <p class="text-[10px] font-medium text-emerald-700 uppercase">Est. Returns</p>
+                <p id="invCalcReturnsOut" class="text-sm font-bold text-emerald-700 mt-0.5 truncate">₹0</p>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-2.5 text-white">
+                <p class="text-[10px] font-medium text-slate-300 uppercase">Future Value</p>
+                <p id="invCalcTotalOut" class="text-sm font-bold mt-0.5 truncate">₹0</p>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+              <input id="invCalcAutoToggle" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-600" />
+              <span>Enable <strong>Auto-Add</strong> Daily/Monthly SIP to existing holding</span>
+            </label>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="invCalcApplyBtn" type="button" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2 px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Save SIP &amp; Avg % to Holding
+              </button>
+              <button id="invSyncAutoSipBtn" type="button" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold py-2 px-3 rounded-xl transition-colors flex items-center gap-1">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Auto-Add Due
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Investment Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-semibold text-slate-900 mb-1">Asset Allocation</h3>
+          <p class="text-xs text-slate-500 mb-4">Current value split by asset class</p>
+          <div class="relative h-72">
+            <canvas id="invAllocChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-semibold text-slate-900 mb-1">Invested vs Current Value</h3>
+          <p class="text-xs text-slate-500 mb-4">Performance comparison by asset category</p>
+          <div class="relative h-72">
+            <canvas id="invPerfChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Holdings Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-semibold text-slate-900">Portfolio Holdings</h3>
+          <select id="invClassFilter" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700">
+            <option value="all">All Asset Classes</option>
+            <option value="Mutual Funds / SIP">Mutual Funds / SIP</option>
+            <option value="Stocks / Equity">Stocks / Equity</option>
+            <option value="Fixed Deposit (FD)">Fixed Deposit (FD)</option>
+            <option value="Recurring Deposit (RD)">Recurring Deposit (RD)</option>
+            <option value="Gold / SGB">Gold / SGB</option>
+            <option value="PPF / EPF">PPF / EPF</option>
+            <option value="Crypto">Crypto</option>
+            <option value="Real Estate / Other">Real Estate / Other</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-4">Investment</th>
+                <th class="py-3 px-4">Asset Class</th>
+                <th class="py-3 px-4 text-right">Invested</th>
+                <th class="py-3 px-4 text-right">Current Value</th>
+                <th class="py-3 px-4 text-right">Returns (P&amp;L)</th>
+                <th class="py-3 px-4 text-right">Avg %</th>
+                <th class="py-3 px-4 text-right">SIP Plan</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="invTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: TOOLS, INSIGHTS & BACKUP ==================== -->
+    <section id="tab-tools" class="tab-panel hidden fade-in space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Emergency Fund Readiness -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Emergency Fund Runway</h3>
+              <p class="text-xs text-slate-500">See how many months your liquid cash & savings can cover</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
+          </div>
+          <div>
+            <label for="monthlyExpenseInput" class="block text-xs font-medium text-slate-600 mb-1">Your Average Monthly Living Expense</label>
+            <input id="monthlyExpenseInput" type="number" min="1000" step="1000" class="w-full sm:w-56 px-3 py-2 text-sm font-semibold border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div id="runwayOutput" class="bg-slate-50 rounded-xl p-4 border border-slate-200/70 space-y-2"></div>
+        </div>
+
+        <!-- Quick SIP Growth Estimator -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Quick SIP Estimator</h3>
+              <p class="text-xs text-slate-500">Estimate future value of a monthly investment</p>
+            </div>
+            <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="calculator" class="w-5 h-5"></i></span>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label for="sipAmt" class="block text-xs font-medium text-slate-600 mb-1">Monthly</label>
+              <input id="sipAmt" type="number" min="500" step="500" value="10000" class="w-full px-2.5 py-2 text-sm font-semibold border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label for="sipRate" class="block text-xs font-medium text-slate-600 mb-1">Rate (% p.a.)</label>
+              <input id="sipRate" type="number" min="1" max="30" step="0.5" value="12" class="w-full px-2.5 py-2 text-sm font-semibold border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label for="sipYears" class="block text-xs font-medium text-slate-600 mb-1">Years</label>
+              <input id="sipYears" type="number" min="1" max="35" value="10" class="w-full px-2.5 py-2 text-sm font-semibold border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+          <div id="sipResultBox" class="grid grid-cols-3 gap-2.5 pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Cloud Sync (Supabase: Phone + Laptop Sync) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="cloud" class="w-4 h-4 text-emerald-600"></i> Cloud Sync (Phone &amp; Laptop Auto-Sync)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Connect your free Supabase project so every change syncs automatically across devices</p>
+          </div>
+          <span id="cloudStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600 self-start">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span> Not Connected
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label for="sbUrlInput" class="block text-xs font-medium text-slate-600 mb-1">Supabase Project URL</label>
+            <input id="sbUrlInput" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="sbKeyInput" class="block text-xs font-medium text-slate-600 mb-1">Supabase Anon Public Key</label>
+            <input id="sbKeyInput" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="sbSyncKeyInput" class="block text-xs font-medium text-slate-600 mb-1">Your Private Sync ID</label>
+            <input id="sbSyncKeyInput" type="text" placeholder="e.g., savipro_my_secret_2027" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div id="cloudErrorBox" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="cloudConnectBtn" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+            <i data-lucide="link" class="w-4 h-4"></i> Save &amp; Connect
+          </button>
+          <button id="cloudPushBtn" type="button" class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i> Push Now
+          </button>
+          <button id="cloudPullBtn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5">
+            <i data-lucide="cloud-download" class="w-4 h-4"></i> Pull Now
+          </button>
+          <button id="cloudDisconnectBtn" type="button" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-xl transition-colors">
+            Disconnect
+          </button>
+          <span id="cloudLastSyncedText" class="text-xs text-slate-400 ml-auto"></span>
+        </div>
+
+        <!-- One-time Supabase SQL setup guide -->
+        <details class="bg-slate-50 rounded-xl border border-slate-200/80 p-3.5">
+          <summary class="text-xs font-semibold text-slate-700 cursor-pointer select-none flex items-center justify-between">
+            <span>First-time Supabase Setup (2 minutes — click to view SQL)</span>
+          </summary>
+          <div class="mt-3 space-y-2.5 text-xs text-slate-600">
+            <p>1. Create a free project at <strong>supabase.com</strong> → open <strong>SQL Editor</strong> → run this query once:</p>
+            <div class="relative">
+              <pre id="sbSqlCode" class="bg-slate-900 text-emerald-300 text-[11px] p-3 rounded-lg overflow-x-auto leading-relaxed">create table if not exists savipro_sync (
+  sync_key text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table savipro_sync enable row level security;
+create policy "savipro_sync_rw" on savipro_sync for all using (true) with check (true);</pre>
+              <button id="copySqlBtn" type="button" class="absolute top-2 right-2 bg-white/15 hover:bg-white/25 text-white text-[11px] font-semibold px-2.5 py-1 rounded-md">Copy SQL</button>
+            </div>
+            <p>2. Go to <strong>Project Settings → API</strong>, copy your <strong>Project URL</strong> and <strong>anon public key</strong>, paste them above with any private Sync ID (use the same Sync ID on your phone &amp; laptop), and click <strong>Save &amp; Connect</strong>.</p>
+          </div>
+        </details>
+      </div>
+
+      <!-- Data Backup & Export -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900">Data Backup & Export</h3>
+        <p class="text-xs text-slate-500 mt-0.5 mb-4">Your SaviPro data is saved automatically in your browser. Export backups anytime.</p>
+        <div class="flex flex-wrap gap-3">
+          <button id="exportJsonBtn" class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i> Export Full Backup (JSON)
+          </button>
+          <button id="importJsonBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2">
+            <i data-lucide="upload" class="w-4 h-4"></i> Import Backup (JSON)
+          </button>
+          <button id="exportCsvBtn" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Ledger (CSV)
+          </button>
+          <button id="resetDemoBtn" class="bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl flex items-center gap-2">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Sample Data
+          </button>
+          <input type="file" id="importFileInput" accept=".json" class="hidden" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: ADD LEDGER ENTRY ==================== -->
+  <div id="entryModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-bold text-slate-900">New Overall Saving / Ledger Entry</h3>
+        <button data-close="entryModal" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="entryForm" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Transaction Type</label>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="entryType" value="credit" class="peer sr-only" checked />
+              <div class="text-center py-2 px-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-600 peer-checked:text-emerald-700">Credit</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="entryType" value="debit" class="peer sr-only" />
+              <div class="text-center py-2 px-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-600 peer-checked:text-rose-700">Debit</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="entryType" value="lend" class="peer sr-only" />
+              <div class="text-center py-2 px-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-sky-50 peer-checked:border-sky-600 peer-checked:text-sky-700">Lend</div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="entryType" value="borrow" class="peer sr-only" />
+              <div class="text-center py-2 px-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-amber-50 peer-checked:border-amber-600 peer-checked:text-amber-700">Borrow</div>
+            </label>
+            <label class="cursor-pointer col-span-2 sm:col-span-1">
+              <input type="radio" name="entryType" value="bad_debt" class="peer sr-only" />
+              <div class="text-center py-2 px-1 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 peer-checked:bg-purple-50 peer-checked:border-purple-600 peer-checked:text-purple-700">Bad Debt</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="entryAmount" class="block text-xs font-medium text-slate-600 mb-1">Amount</label>
+            <input id="entryAmount" type="number" min="1" step="any" required placeholder="5000" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="entryDate" class="block text-xs font-medium text-slate-600 mb-1">Date</label>
+            <input id="entryDate" type="date" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="entryAccount" class="block text-xs font-medium text-slate-600 mb-1">Account</label>
+            <select id="entryAccount" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div>
+            <label for="entryCategory" class="block text-xs font-medium text-slate-600 mb-1">Category</label>
+            <select id="entryCategory" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Salary & Income">Salary & Income</option>
+              <option value="Business / Freelance">Business / Freelance</option>
+              <option value="Personal Savings">Personal Savings</option>
+              <option value="Housing & Rent">Housing & Rent</option>
+              <option value="Groceries & Food">Groceries & Food</option>
+              <option value="Bills & Utilities">Bills & Utilities</option>
+              <option value="Transport & Fuel">Transport & Fuel</option>
+              <option value="Shopping & Lifestyle">Shopping & Lifestyle</option>
+              <option value="Health & Medical">Health & Medical</option>
+              <option value="Travel & Outings">Travel & Outings</option>
+              <option value="Family Support">Family Support</option>
+              <option value="Friends & Personal Loan">Friends & Personal Loan</option>
+              <option value="Bad Debt (Friends)">Bad Debt (Friends)</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="entryPersonWrap" class="hidden">
+          <label for="entryPerson" class="block text-xs font-medium text-slate-600 mb-1">Friend / Person Name</label>
+          <input id="entryPerson" type="text" placeholder="e.g., Rahul, Karthik" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div>
+          <label for="entryNote" class="block text-xs font-medium text-slate-600 mb-1">Note / Description <span class="text-slate-400 font-normal">(Optional)</span></label>
+          <input id="entryNote" type="text" placeholder="e.g., Monthly salary, Rent, Dinner split (optional)" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="entryModal" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD ACCOUNT ==================== -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="accountModalTitle" class="font-bold text-slate-900">Add Account</h3>
+        <button data-close="accountModal" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="accountForm" class="p-5 space-y-4">
+        <input type="hidden" id="accEditId" />
+        <div>
+          <label for="accName" class="block text-xs font-medium text-slate-600 mb-1">Account Name</label>
+          <input id="accName" type="text" required placeholder="e.g., SBI Savings, Cash Box" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="accType" class="block text-xs font-medium text-slate-600 mb-1">Account Type</label>
+            <select id="accType" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="Savings Bank">Savings Bank</option>
+              <option value="Cash">Cash</option>
+              <option value="UPI / Wallet">UPI / Wallet</option>
+              <option value="Current Account">Current Account</option>
+              <option value="Piggy Bank / Vault">Piggy Bank / Vault</option>
+              <option value="Credit Card">Credit Card</option>
+            </select>
+          </div>
+          <div>
+            <label for="accOpening" class="block text-xs font-medium text-slate-600 mb-1">Opening Balance</label>
+            <input id="accOpening" type="number" step="any" required value="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="accountModal" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button id="accSubmitBtn" type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT INVESTMENT ==================== -->
+  <div id="invModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="invModalTitle" class="font-bold text-slate-900">Add Investment</h3>
+        <button data-close="invModal" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="invForm" class="p-5 space-y-4">
+        <input type="hidden" id="invEditId" />
+        <div>
+          <label for="invName" class="block text-xs font-medium text-slate-600 mb-1">Investment Name</label>
+          <input id="invName" type="text" required placeholder="e.g., Nifty 50 Index Fund, HDFC FD" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="invClass" class="block text-xs font-medium text-slate-600 mb-1">Asset Class</label>
+            <select id="invClass" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="Mutual Funds / SIP">Mutual Funds / SIP</option>
+              <option value="Stocks / Equity">Stocks / Equity</option>
+              <option value="Fixed Deposit (FD)">Fixed Deposit (FD)</option>
+              <option value="Recurring Deposit (RD)">Recurring Deposit (RD)</option>
+              <option value="Gold / SGB">Gold / SGB</option>
+              <option value="PPF / EPF">PPF / EPF</option>
+              <option value="Crypto">Crypto</option>
+              <option value="Real Estate / Other">Real Estate / Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="invPlatform" class="block text-xs font-medium text-slate-600 mb-1">Platform / Broker</label>
+            <input id="invPlatform" type="text" placeholder="e.g., Groww, Zerodha, Bank" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="invInvested" class="block text-xs font-medium text-slate-600 mb-1">Invested Amount</label>
+            <input id="invInvested" type="number" min="0" step="any" required placeholder="50000" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label for="invCurrent" class="block text-xs font-medium text-slate-600 mb-1">Current Value</label>
+            <input id="invCurrent" type="number" min="0" step="any" required placeholder="58000" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="invSipFreq" class="block text-xs font-medium text-slate-600 mb-1">SIP Type</label>
+            <select id="invSipFreq" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="none">One-Time / No SIP</option>
+              <option value="daily">Daily SIP</option>
+              <option value="monthly">Monthly SIP</option>
+            </select>
+          </div>
+          <div>
+            <label for="invSip" class="block text-xs font-medium text-slate-600 mb-1">SIP Amount</label>
+            <input id="invSip" type="number" min="0" step="any" value="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 items-end">
+          <div>
+            <label for="invAvgPct" class="block text-xs font-medium text-slate-600 mb-1">Avg Return % p.a. <span class="text-slate-400 font-normal">(Optional)</span></label>
+            <input id="invAvgPct" type="number" min="-100" max="200" step="0.1" placeholder="e.g., 12.5" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <label class="flex items-center gap-2 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 cursor-pointer">
+            <input id="invAutoAdd" type="checkbox" class="w-4 h-4 rounded accent-emerald-600" />
+            <span>Auto-Add SIP</span>
+          </label>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="invModal" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl">Save Investment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM ==================== -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5 fade-in space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirmTitle" class="font-bold text-slate-900">Confirm</h3>
+          <p id="confirmMessage" class="text-sm text-slate-600 mt-1">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+        <button id="confirmOkBtn" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 fade-in">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastText">Done</span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'savipro_app_state_v1';
+      const CLOUD_CFG_KEY = 'savipro_cloud_cfg_v1';
+      const TOTAL_365_TARGET = (365 * 366) / 2; // 66,795
+
+      const CURRENCIES = {
+        INR: { symbol: '₹', locale: 'en-IN' },
+        USD: { symbol: '$', locale: 'en-US' },
+        EUR: { symbol: '€', locale: 'de-DE' },
+        GBP: { symbol: '£', locale: 'en-GB' }
+      };
+
+      const ASSET_COLORS = {
+        'Mutual Funds / SIP': '#059669',
+        'Stocks / Equity': '#0284c7',
+        'Fixed Deposit (FD)': '#d97706',
+        'Recurring Deposit (RD)': '#0d9488',
+        'Gold / SGB': '#eab308',
+        'PPF / EPF': '#7c3aed',
+        'Crypto': '#ec4899',
+        'Real Estate / Other': '#64748b'
+      };
+
+      function getDefaultState() {
+        const initialDays = {};
+        for (let d = 1; d <= 30; d++) {
+          initialDays[String(d)] = { date: '2026-12-' + String(d).padStart(2, '0'), accountId: 'acc_vault' };
+        }
+        return {
+          currency: 'INR',
+          activeTab: 'overview',
+          monthlyExpenseTarget: 35000,
+          daily365: {
+            targetAccountId: 'acc_vault',
+            markedDays: initialDays
+          },
+          accounts: [
+            { id: 'acc_bank', name: 'HDFC Savings', type: 'Savings Bank', openingBalance: 65000 },
+            { id: 'acc_vault', name: '365-Day Saving Vault', type: 'Piggy Bank / Vault', openingBalance: 5000 },
+            { id: 'acc_upi', name: 'UPI / Daily Wallet', type: 'UPI / Wallet', openingBalance: 12000 },
+            { id: 'acc_cash', name: 'Cash in Hand', type: 'Cash', openingBalance: 4500 }
+          ],
+          entries: [
+            { id: 'e1', date: '2026-12-28', type: 'credit', accountId: 'acc_bank', category: 'Salary & Income', person: '', note: 'Monthly Salary', amount: 75000, status: 'completed' },
+            { id: 'e2', date: '2026-12-26', type: 'debit', accountId: 'acc_bank', category: 'Housing & Rent', person: '', note: 'House Rent', amount: 18000, status: 'completed' },
+            { id: 'e3', date: '2026-12-24', type: 'debit', accountId: 'acc_upi', category: 'Groceries & Food', person: '', note: 'Groceries & Essentials', amount: 6500, status: 'completed' },
+            { id: 'e4', date: '2026-12-20', type: 'lend', accountId: 'acc_upi', category: 'Friends & Personal Loan', person: 'Karthik', note: 'Emergency bike repair help', amount: 8000, status: 'pending' },
+            { id: 'e5', date: '2026-12-18', type: 'borrow', accountId: 'acc_bank', category: 'Friends & Personal Loan', person: 'Arjun', note: 'Short-term trip booking split', amount: 4500, status: 'pending' },
+            { id: 'e6', date: '2026-12-10', type: 'bad_debt', accountId: 'acc_cash', category: 'Bad Debt (Friends)', person: 'Rohan', note: 'Old college loan (unlikely return)', amount: 3500, status: 'bad_debt' },
+            { id: 'e7', date: '2026-12-05', type: 'credit', accountId: 'acc_bank', category: 'Business / Freelance', person: '', note: 'Side Project Bonus', amount: 12000, status: 'completed' }
+          ],
+          investments: [
+            { id: 'i1', name: 'Nifty 50 Index Fund', assetClass: 'Mutual Funds / SIP', platform: 'Groww', invested: 120000, currentValue: 142500, monthlySip: 8000, sipFreq: 'daily', sipAmount: 250, autoAddSip: true, avgReturnPct: 14.2, lastAutoAddedDate: '2026-12-31' },
+            { id: 'i2', name: 'Bluechip Equity Basket', assetClass: 'Stocks / Equity', platform: 'Zerodha', invested: 85000, currentValue: 96400, monthlySip: 0, sipFreq: 'none', sipAmount: 0, autoAddSip: false, avgReturnPct: 13.4, lastAutoAddedDate: '' },
+            { id: 'i3', name: 'Bank 1-Year FD', assetClass: 'Fixed Deposit (FD)', platform: 'HDFC Bank', invested: 100000, currentValue: 107400, monthlySip: 0, sipFreq: 'none', sipAmount: 0, autoAddSip: false, avgReturnPct: 7.4, lastAutoAddedDate: '' },
+            { id: 'i4', name: 'Sovereign Gold Bond', assetClass: 'Gold / SGB', platform: 'RBI / Bank', invested: 45000, currentValue: 54200, monthlySip: 0, sipFreq: 'none', sipAmount: 0, autoAddSip: false, avgReturnPct: 12.8, lastAutoAddedDate: '' },
+            { id: 'i5', name: 'PPF Tax Saver', assetClass: 'PPF / EPF', platform: 'SBI', invested: 60000, currentValue: 64800, monthlySip: 5000, sipFreq: 'monthly', sipAmount: 5000, autoAddSip: true, avgReturnPct: 7.1, lastAutoAddedDate: '2026-12-31' }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.accounts) || !Array.isArray(parsed.entries)) return getDefaultState();
+          return Object.assign(getDefaultState(), parsed);
+        } catch (e) {
+          return getDefaultState();
+        }
+      }
+
+      let cloudSyncTimer = null;
+      let cloudCfg = loadCloudCfg();
+      let cloudStatus = cloudCfg.url && cloudCfg.key && cloudCfg.syncKey ? 'connected' : 'local';
+
+      function loadCloudCfg() {
+        try {
+          const raw = localStorage.getItem(CLOUD_CFG_KEY);
+          if (!raw) return { url: '', key: '', syncKey: '', lastSynced: '' };
+          return Object.assign({ url: '', key: '', syncKey: '', lastSynced: '' }, JSON.parse(raw));
+        } catch (e) {
+          return { url: '', key: '', syncKey: '', lastSynced: '' };
+        }
+      }
+
+      function saveCloudCfg() {
+        try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg)); } catch (e) {}
+      }
+
+      function saveState(skipCloudPush = false) {
+        state.updatedAt = new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (!skipCloudPush && isCloudConfigured()) {
+          clearTimeout(cloudSyncTimer);
+          cloudSyncTimer = setTimeout(() => { pushToCloud(false); }, 1200);
+        }
+      }
+
+      function isCloudConfigured() {
+        return Boolean(cloudCfg.url && cloudCfg.url.startsWith('https://') && cloudCfg.key && cloudCfg.syncKey);
+      }
+
+      function updateCloudUI(status, errMsg = '') {
+        cloudStatus = status;
+        const dot = document.getElementById('headerSyncDot');
+        const lbl = document.getElementById('headerSyncLabel');
+        const badge = document.getElementById('cloudStatusBadge');
+        const errBox = document.getElementById('cloudErrorBox');
+        const lastTxt = document.getElementById('cloudLastSyncedText');
+
+        const map = {
+          local: { dot: 'bg-slate-400', label: 'Local Only', badgeCls: 'bg-slate-100 text-slate-600', badgeTxt: 'Not Connected' },
+          syncing: { dot: 'bg-amber-500 animate-pulse', label: 'Syncing...', badgeCls: 'bg-amber-50 text-amber-700', badgeTxt: 'Syncing...' },
+          connected: { dot: 'bg-emerald-500', label: 'Cloud Synced', badgeCls: 'bg-emerald-50 text-emerald-700', badgeTxt: 'Connected & Synced' },
+          error: { dot: 'bg-rose-500', label: 'Sync Error', badgeCls: 'bg-rose-50 text-rose-700', badgeTxt: 'Sync Error' }
+        };
+        const cfg = map[status] || map.local;
+        if (dot) dot.className = 'w-2 h-2 rounded-full ' + cfg.dot;
+        if (lbl) lbl.textContent = cfg.label;
+        if (badge) {
+          badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full self-start ' + cfg.badgeCls;
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full ${cfg.dot}"></span> ${cfg.badgeTxt}`;
+        }
+        if (errBox) {
+          if (errMsg) {
+            errBox.textContent = errMsg;
+            errBox.classList.remove('hidden');
+          } else {
+            errBox.classList.add('hidden');
+          }
+        }
+        if (lastTxt) {
+          lastTxt.textContent = cloudCfg.lastSynced ? 'Last synced: ' + cloudCfg.lastSynced : '';
+        }
+      }
+
+      async function pushToCloud(showFeedback = true) {
+        if (!isCloudConfigured()) {
+          if (showFeedback) showToast('Enter Supabase URL, Anon Key, and Sync ID first');
+          return false;
+        }
+        updateCloudUI('syncing');
+        try {
+          const base = cloudCfg.url.replace(/\/+$/, '');
+          const res = await fetch(`${base}/rest/v1/savipro_sync?on_conflict=sync_key`, {
+            method: 'POST',
+            headers: {
+              'apikey': cloudCfg.key,
+              'Authorization': 'Bearer ' + cloudCfg.key,
+              'Content-Type': 'application/json',
+              'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify({
+              sync_key: cloudCfg.syncKey,
+              payload: state,
+              updated_at: state.updatedAt || new Date().toISOString()
+            })
+          });
+          if (!res.ok) {
+            const text = await res.text();
+            throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+          }
+          cloudCfg.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          saveCloudCfg();
+          updateCloudUI('connected');
+          if (showFeedback) showToast('Synced to cloud');
+          return true;
+        } catch (err) {
+          updateCloudUI('error', 'Cloud push failed: ' + (err && err.message ? err.message : 'Check URL, Key & SQL table'));
+          if (showFeedback) showToast('Cloud sync failed — check details in Tools & Backup');
+          return false;
+        }
+      }
+
+      async function pullFromCloud(showFeedback = true, onlyIfNewer = false) {
+        if (!isCloudConfigured()) {
+          if (showFeedback) showToast('Enter Supabase URL, Anon Key, and Sync ID first');
+          return false;
+        }
+        updateCloudUI('syncing');
+        try {
+          const base = cloudCfg.url.replace(/\/+$/, '');
+          const qKey = encodeURIComponent(cloudCfg.syncKey);
+          const res = await fetch(`${base}/rest/v1/savipro_sync?sync_key=eq.${qKey}&select=payload,updated_at`, {
+            method: 'GET',
+            headers: {
+              'apikey': cloudCfg.key,
+              'Authorization': 'Bearer ' + cloudCfg.key
+            }
+          });
+          if (!res.ok) {
+            const text = await res.text();
+            throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+          }
+          const rows = await res.json();
+          if (!Array.isArray(rows) || rows.length === 0) {
+            // No cloud record yet — push current local data to initialize
+            await pushToCloud(false);
+            if (showFeedback) showToast('Initialized new cloud backup with your local data');
+            return true;
+          }
+          const remote = rows[0];
+          const remoteTime = new Date(remote.updated_at || (remote.payload && remote.payload.updatedAt) || 0).getTime();
+          const localTime = new Date(state.updatedAt || 0).getTime();
+
+          if (!onlyIfNewer || remoteTime > localTime) {
+            if (remote.payload && Array.isArray(remote.payload.accounts)) {
+              state = Object.assign(getDefaultState(), remote.payload);
+              saveState(true);
+              renderActiveTab();
+            }
+          }
+          cloudCfg.lastSynced = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          saveCloudCfg();
+          updateCloudUI('connected');
+          if (showFeedback) showToast('Pulled latest data from cloud');
+          return true;
+        } catch (err) {
+          updateCloudUI('error', 'Cloud pull failed: ' + (err && err.message ? err.message : 'Check URL, Key & SQL table'));
+          if (showFeedback) showToast('Could not pull from cloud');
+          return false;
+        }
+      }
+
+      let state = loadState();
+      let d365Filter = 'all';
+      let ledgerTypeFilter = 'all';
+      let charts = { ovWealth: null, ovDebt: null, invAlloc: null, invPerf: null };
+      let confirmCb = null;
+      let toastTimer = null;
+
+      function formatMoney(val) {
+        const n = Number(val);
+        const safe = Number.isFinite(n) ? Math.round(n) : 0;
+        const cfg = CURRENCIES[state.currency] || CURRENCIES.INR;
+        const sign = safe < 0 ? '-' : '';
+        return sign + cfg.symbol + Math.abs(safe).toLocaleString(cfg.locale);
+      }
+
+      function esc(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function openConfirm(title, message, cb) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCb = cb;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      // ================= CORE CALCULATIONS =================
+      function getDaily365Stats() {
+        const daysObj = state.daily365.markedDays || {};
+        const keys = Object.keys(daysObj);
+        let savedAmount = 0;
+        keys.forEach(k => {
+          const num = Number(k);
+          if (num >= 1 && num <= 365) savedAmount += num;
+        });
+        return {
+          count: keys.length,
+          savedAmount,
+          remainingAmount: TOTAL_365_TARGET - savedAmount,
+          pct: Math.round((savedAmount / TOTAL_365_TARGET) * 100)
+        };
+      }
+
+      function getAccountBalance(accountId) {
+        const acc = state.accounts.find(a => a.id === accountId);
+        let bal = acc ? Number(acc.openingBalance || 0) : 0;
+
+        // Add marked 365-day deposits for this account
+        const daysObj = state.daily365.markedDays || {};
+        Object.keys(daysObj).forEach(dayKey => {
+          if (daysObj[dayKey] && daysObj[dayKey].accountId === accountId) {
+            bal += Number(dayKey) || 0;
+          }
+        });
+
+        // Apply ledger entries for this account
+        state.entries.forEach(e => {
+          if (e.accountId !== accountId) return;
+          const amt = Number(e.amount || 0);
+          if (e.type === 'credit') bal += amt;
+          else if (e.type === 'debit') bal -= amt;
+          else if (e.type === 'lend') {
+            if (e.status === 'pending' || e.status === 'bad_debt') bal -= amt;
+            // If recovered, net effect on balance is 0 (went out and came back)
+          } else if (e.type === 'borrow') {
+            if (e.status === 'pending') bal += amt;
+            // If repaid, net effect on balance is 0
+          } else if (e.type === 'bad_debt') {
+            if (e.status !== 'recovered') bal -= amt;
+          }
+        });
+
+        return bal;
+      }
+
+      function getLedgerSummary() {
+        let credit = 0, debit = 0, lendPending = 0, borrowPending = 0, badDebts = 0;
+        state.entries.forEach(e => {
+          const amt = Number(e.amount || 0);
+          if (e.type === 'credit') credit += amt;
+          else if (e.type === 'debit') debit += amt;
+          else if (e.type === 'lend') {
+            if (e.status === 'pending') lendPending += amt;
+            else if (e.status === 'bad_debt') badDebts += amt;
+          } else if (e.type === 'borrow') {
+            if (e.status === 'pending') borrowPending += amt;
+          } else if (e.type === 'bad_debt') {
+            if (e.status !== 'recovered') badDebts += amt;
+          }
+        });
+        return { credit, debit, lendPending, borrowPending, badDebts };
+      }
+
+      function getSipDetails(item) {
+        const freq = item.sipFreq || (item.monthlySip > 0 ? 'monthly' : 'none');
+        const amt = item.sipAmount !== undefined ? Number(item.sipAmount || 0) : Number(item.monthlySip || 0);
+        const monthlyEq = freq === 'daily' ? amt * 30 : (freq === 'monthly' ? amt : 0);
+        return { freq, amt, monthlyEq };
+      }
+
+      function getInvestmentSummary() {
+        const invested = state.investments.reduce((s, i) => s + Number(i.invested || 0), 0);
+        const current = state.investments.reduce((s, i) => s + Number(i.currentValue || 0), 0);
+        const monthlySip = state.investments.reduce((s, i) => s + getSipDetails(i).monthlyEq, 0);
+        const pnl = current - invested;
+        const pnlPct = invested > 0 ? ((pnl / invested) * 100).toFixed(1) : '0.0';
+        const withAvg = state.investments.filter(i => i.avgReturnPct !== '' && i.avgReturnPct !== undefined && i.avgReturnPct !== null && Number.isFinite(Number(i.avgReturnPct)));
+        const avgPct = withAvg.length > 0
+          ? (withAvg.reduce((s, i) => s + Number(i.avgReturnPct), 0) / withAvg.length).toFixed(1)
+          : pnlPct;
+        return { invested, current, pnl, pnlPct, monthlySip, avgPct };
+      }
+
+      function syncAutoAddSips(showFeedback = false) {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayMs = new Date(todayStr + 'T00:00:00').getTime();
+        let addedCount = 0;
+        let totalAdded = 0;
+
+        state.investments.forEach(item => {
+          const { freq, amt } = getSipDetails(item);
+          if (!item.autoAddSip || freq === 'none' || amt <= 0) return;
+          if (!item.lastAutoAddedDate) {
+            item.lastAutoAddedDate = todayStr;
+            return;
+          }
+          const lastMs = new Date(item.lastAutoAddedDate + 'T00:00:00').getTime();
+          const diffDays = Math.floor((todayMs - lastMs) / 86400000);
+          if (diffDays <= 0) return;
+
+          let units = 0;
+          if (freq === 'daily') units = diffDays;
+          else if (freq === 'monthly') units = Math.floor(diffDays / 30);
+
+          if (units > 0) {
+            const addAmt = units * amt;
+            item.invested = Number(item.invested || 0) + addAmt;
+            item.currentValue = Number(item.currentValue || 0) + addAmt;
+            item.lastAutoAddedDate = todayStr;
+            addedCount += units;
+            totalAdded += addAmt;
+          }
+        });
+
+        if (addedCount > 0) {
+          saveState();
+          showToast(`Auto-added ${formatMoney(totalAdded)} (${addedCount} SIP instalment${addedCount > 1 ? 's' : ''})`);
+        } else if (showFeedback) {
+          showToast('All auto-SIPs are already up to date for today');
+        }
+      }
+
+      function getAccountName(id) {
+        if (!id) return 'No Account';
+        const a = state.accounts.find(x => x.id === id);
+        return a ? a.name : 'Removed Account';
+      }
+
+      // ================= NAVIGATION =================
+      function switchTab(tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const target = document.getElementById('tab-' + tab);
+        if (target) target.classList.remove('hidden');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        saveState();
+        renderActiveTab();
+      }
+
+      function renderActiveTab() {
+        document.getElementById('currencySelect').value = state.currency;
+        if (state.activeTab === 'overview') renderOverview();
+        else if (state.activeTab === 'daily365') renderDaily365();
+        else if (state.activeTab === 'ledger') renderLedger();
+        else if (state.activeTab === 'investments') renderInvestments();
+        else if (state.activeTab === 'tools') renderTools();
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // ================= RENDER: OVERVIEW =================
+      function renderOverview() {
+        const totalAccounts = state.accounts.reduce((s, a) => s + getAccountBalance(a.id), 0);
+        const d365 = getDaily365Stats();
+        const led = getLedgerSummary();
+        const inv = getInvestmentSummary();
+        const netWorth = totalAccounts + inv.current + led.lendPending - led.borrowPending;
+
+        document.getElementById('ovNetWorth').textContent = formatMoney(netWorth);
+        document.getElementById('ovNetWorthBreakdown').textContent =
+          `Accounts ${formatMoney(totalAccounts)} + Investments ${formatMoney(inv.current)} + Lent ${formatMoney(led.lendPending)} − Borrowed ${formatMoney(led.borrowPending)}`;
+
+        document.getElementById('ovKpiGrid').innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase">365-Day Saving</span>
+              <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="calendar-check-2" class="w-4 h-4"></i></span>
+            </div>
+            <p class="text-2xl font-bold text-slate-900 mt-2">${formatMoney(d365.savedAmount)}</p>
+            <p class="text-xs text-emerald-600 font-medium mt-1">${d365.count}/365 days · ${d365.pct}% complete</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Total Accounts</span>
+              <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="landmark" class="w-4 h-4"></i></span>
+            </div>
+            <p class="text-2xl font-bold text-slate-900 mt-2">${formatMoney(totalAccounts)}</p>
+            <p class="text-xs text-slate-500 mt-1">Across ${state.accounts.length} active accounts</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Investments</span>
+              <span class="w-8 h-8 rounded-lg bg-violet-50 text-violet-600 flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+            </div>
+            <p class="text-2xl font-bold text-slate-900 mt-2">${formatMoney(inv.current)}</p>
+            <p class="text-xs ${inv.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'} font-medium mt-1">${inv.pnl >= 0 ? '+' : ''}${formatMoney(inv.pnl)} (${inv.pnlPct}%)</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Friends / Bad Debts</span>
+              <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></span>
+            </div>
+            <p class="text-2xl font-bold text-slate-900 mt-2">${formatMoney(led.badDebts)}</p>
+            <p class="text-xs text-slate-500 mt-1">Lent: ${formatMoney(led.lendPending)} · Borrowed: ${formatMoney(led.borrowPending)}</p>
+          </div>
+        `;
+
+        // Accounts list
+        document.getElementById('ovAccountsList').innerHTML = state.accounts.length === 0
+          ? `<p class="text-sm text-slate-500 py-5 text-center">No accounts yet. Click <strong>+ Add Account</strong> to create one.</p>`
+          : state.accounts.map(a => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-slate-800 truncate">${esc(a.name)}</p>
+              <p class="text-xs text-slate-500">${esc(a.type)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-bold text-slate-900">${formatMoney(getAccountBalance(a.id))}</span>
+              <button data-edit-acc="${a.id}" title="Edit account" class="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 rounded-lg transition-colors"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button data-del-acc="${a.id}" title="Delete account" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+          </div>
+        `).join('');
+
+        // Recent tx
+        const recent = [...state.entries].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5);
+        document.getElementById('ovRecentTx').innerHTML = recent.length === 0
+          ? `<p class="text-sm text-slate-500 py-6 text-center">No entries yet.</p>`
+          : recent.map(e => {
+            const meta = getEntryTypeMeta(e.type);
+            return `
+              <div class="py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-slate-800 truncate">${esc(e.note || e.category)} ${e.person ? `<span class="text-slate-400">(${esc(e.person)})</span>` : ''}</p>
+                  <p class="text-xs text-slate-500">${esc(e.date)} · ${esc(getAccountName(e.accountId))}</p>
+                </div>
+                <span class="text-sm font-bold ${meta.textClass} shrink-0">${meta.sign}${formatMoney(e.amount)}</span>
+              </div>
+            `;
+          }).join('');
+
+        // Charts
+        if (typeof Chart !== 'undefined') {
+          if (charts.ovWealth) charts.ovWealth.destroy();
+          const nonDailyAccounts = Math.max(0, totalAccounts - d365.savedAmount);
+          charts.ovWealth = new Chart(document.getElementById('ovWealthChart'), {
+            type: 'doughnut',
+            data: {
+              labels: ['Bank & Cash Accounts', '365-Day Daily Saving', 'Investments'],
+              datasets: [{
+                data: [nonDailyAccounts, d365.savedAmount, inv.current],
+                backgroundColor: ['#0284c7', '#059669', '#7c3aed'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '64%',
+              plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } } }
+            }
+          });
+
+          if (charts.ovDebt) charts.ovDebt.destroy();
+          charts.ovDebt = new Chart(document.getElementById('ovDebtChart'), {
+            type: 'bar',
+            data: {
+              labels: ['Lent (Receivable)', 'Borrowed (Payable)', 'Bad Debts (Friends)'],
+              datasets: [{
+                label: 'Amount',
+                data: [led.lendPending, led.borrowPending, led.badDebts],
+                backgroundColor: ['#0ea5e9', '#f59e0b', '#9333ea'],
+                borderRadius: 8,
+                maxBarThickness: 56
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => formatMoney(v) } },
+                x: { grid: { display: false } }
+              }
+            }
+          });
+        }
+      }
+
+      // ================= RENDER: 365-DAY SAVING =================
+      function renderDaily365() {
+        const stats = getDaily365Stats();
+        document.getElementById('d365CountBadge').textContent = `${stats.count} / 365 days saved`;
+        document.getElementById('d365SavedAmt').textContent = formatMoney(stats.savedAmount);
+        document.getElementById('d365TargetAmt').textContent = `of ${formatMoney(TOTAL_365_TARGET)} full-year target (${stats.pct}%)`;
+        document.getElementById('d365ProgressBar').style.width = stats.pct + '%';
+        document.getElementById('d365RemainingSummary').textContent = `Remaining: ${formatMoney(stats.remainingAmount)}`;
+
+        // Populate account dropdown
+        const accSel = document.getElementById('d365AccountSelect');
+        if (state.accounts.length === 0) {
+          state.daily365.targetAccountId = '';
+          accSel.innerHTML = `<option value="">No Account</option>`;
+        } else {
+          if (!state.accounts.some(a => a.id === state.daily365.targetAccountId)) {
+            state.daily365.targetAccountId = state.accounts[0].id;
+          }
+          accSel.innerHTML = state.accounts.map(a =>
+            `<option value="${a.id}" ${a.id === state.daily365.targetAccountId ? 'selected' : ''}>${esc(a.name)} (${formatMoney(getAccountBalance(a.id))})</option>`
+          ).join('');
+        }
+
+        // Range
+        const rangeVal = document.getElementById('d365RangeSelect').value;
+        let start = 1, end = 365;
+        if (rangeVal !== 'all') {
+          const parts = rangeVal.split('-').map(Number);
+          start = parts[0]; end = parts[1];
+        }
+
+        const marked = state.daily365.markedDays || {};
+        const cfg = CURRENCIES[state.currency] || CURRENCIES.INR;
+        const cells = [];
+
+        for (let d = start; d <= end; d++) {
+          const info = marked[String(d)];
+          const isSaved = Boolean(info);
+          if (d365Filter === 'saved' && !isSaved) continue;
+          if (d365Filter === 'unmarked' && isSaved) continue;
+
+          const tooltip = isSaved
+            ? `Saved into ${getAccountName(info.accountId)} on ${info.date}. Click to unmark.`
+            : `Click to mark Day ${d} (${cfg.symbol}${d}) as saved`;
+
+          cells.push(`
+            <button data-day="${d}" title="${esc(tooltip)}" class="day-cell ${isSaved ? 'saved' : 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400'} border rounded-xl py-2.5 px-1 flex flex-col items-center justify-center shadow-2xs">
+              <span class="text-[10px] ${isSaved ? 'text-emerald-100' : 'text-slate-400'} font-medium leading-none">Day ${d}</span>
+              <span class="text-xs sm:text-sm font-bold mt-1 leading-none">${cfg.symbol}${d}</span>
+            </button>
+          `);
+        }
+
+        const grid = document.getElementById('d365Grid');
+        grid.innerHTML = cells.length > 0
+          ? cells.join('')
+          : `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 py-10 text-center text-sm text-slate-500">No days match this filter.</div>`;
+      }
+
+      function toggleDay365(dayNum) {
+        const key = String(dayNum);
+        if (!state.daily365.markedDays) state.daily365.markedDays = {};
+        if (state.daily365.markedDays[key]) {
+          const prevAcc = getAccountName(state.daily365.markedDays[key].accountId);
+          delete state.daily365.markedDays[key];
+          saveState();
+          renderDaily365();
+          showToast(`Unmarked Day ${dayNum} (−${formatMoney(dayNum)} from ${prevAcc})`);
+        } else {
+          const accId = state.daily365.targetAccountId || (state.accounts[0] ? state.accounts[0].id : '');
+          state.daily365.markedDays[key] = {
+            date: new Date().toISOString().slice(0, 10),
+            accountId: accId
+          };
+          saveState();
+          renderDaily365();
+          showToast(accId ? `Saved Day ${dayNum} (+${formatMoney(dayNum)} to ${getAccountName(accId)})` : `Saved Day ${dayNum} (+${formatMoney(dayNum)})`);
+        }
+      }
+
+      // ================= RENDER: OVERALL SAVING & LEDGER =================
+      function getEntryTypeMeta(type) {
+        switch (type) {
+          case 'credit': return { label: 'Credit', sign: '+', badge: 'bg-emerald-50 text-emerald-700', textClass: 'text-emerald-600' };
+          case 'debit': return { label: 'Debit', sign: '-', badge: 'bg-rose-50 text-rose-700', textClass: 'text-rose-600' };
+          case 'lend': return { label: 'Lend', sign: '-', badge: 'bg-sky-50 text-sky-700', textClass: 'text-sky-600' };
+          case 'borrow': return { label: 'Borrowing', sign: '+', badge: 'bg-amber-50 text-amber-700', textClass: 'text-amber-600' };
+          case 'bad_debt': return { label: 'Bad Debt', sign: '-', badge: 'bg-purple-50 text-purple-700', textClass: 'text-purple-700' };
+          default: return { label: type, sign: '', badge: 'bg-slate-100 text-slate-700', textClass: 'text-slate-700' };
+        }
+      }
+
+      function renderLedger() {
+        // Accounts Grid
+        document.getElementById('ledgerAccountsGrid').innerHTML = state.accounts.length === 0
+          ? `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No accounts yet. Click <strong>+ Add Account</strong> above whenever you want to add one.</div>`
+          : state.accounts.map(a => {
+          const bal = getAccountBalance(a.id);
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-3">
+              <div>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${esc(a.type)}</span>
+                <h3 class="font-bold text-slate-900 text-sm mt-1.5">${esc(a.name)}</h3>
+                <p class="text-xl font-extrabold mt-1 ${bal >= 0 ? 'text-slate-900' : 'text-rose-600'}">${formatMoney(bal)}</p>
+              </div>
+              <div class="pt-2.5 border-t border-slate-100 flex items-center gap-2">
+                <button data-edit-acc="${a.id}" class="flex-1 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 py-1.5 px-2.5 rounded-lg transition-colors flex items-center justify-center gap-1">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+                </button>
+                <button data-del-acc="${a.id}" class="flex-1 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 py-1.5 px-2.5 rounded-lg transition-colors flex items-center justify-center gap-1">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Summary Strip
+        const led = getLedgerSummary();
+        document.getElementById('ledgerSummaryGrid').innerHTML = `
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-2xs">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Credit</p>
+            <p class="text-lg font-bold text-emerald-600 mt-1">+${formatMoney(led.credit)}</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-2xs">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Debit</p>
+            <p class="text-lg font-bold text-rose-600 mt-1">-${formatMoney(led.debit)}</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-2xs">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Lent (Pending)</p>
+            <p class="text-lg font-bold text-sky-600 mt-1">${formatMoney(led.lendPending)}</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-2xs">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Borrowings</p>
+            <p class="text-lg font-bold text-amber-600 mt-1">${formatMoney(led.borrowPending)}</p>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-2xs col-span-2 sm:col-span-1">
+            <p class="text-[11px] font-semibold text-slate-500 uppercase">Bad Debts (Friends)</p>
+            <p class="text-lg font-bold text-purple-700 mt-1">${formatMoney(led.badDebts)}</p>
+          </div>
+        `;
+
+        // Populate Account & Category filter selects preserving current selection
+        const accFilter = document.getElementById('ledgerAccountFilter');
+        const prevAcc = accFilter.value || 'all';
+        accFilter.innerHTML = `<option value="all">All Accounts</option>` +
+          state.accounts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('');
+        accFilter.value = state.accounts.some(a => a.id === prevAcc) ? prevAcc : 'all';
+
+        const catFilter = document.getElementById('ledgerCategoryFilter');
+        const prevCat = catFilter.value || 'all';
+        const cats = [...new Set(state.entries.map(e => e.category).filter(Boolean))].sort();
+        catFilter.innerHTML = `<option value="all">All Categories</option>` +
+          cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        catFilter.value = cats.includes(prevCat) ? prevCat : 'all';
+
+        renderLedgerTable();
+      }
+
+      function renderLedgerTable() {
+        const q = (document.getElementById('ledgerSearchInput').value || '').trim().toLowerCase();
+        const accVal = document.getElementById('ledgerAccountFilter').value || 'all';
+        const catVal = document.getElementById('ledgerCategoryFilter').value || 'all';
+
+        let rows = state.entries.filter(e => {
+          if (ledgerTypeFilter !== 'all') {
+            if (ledgerTypeFilter === 'bad_debt') {
+              if (e.type !== 'bad_debt' && e.status !== 'bad_debt') return false;
+            } else if (e.type !== ledgerTypeFilter) {
+              return false;
+            }
+          }
+          if (accVal !== 'all' && e.accountId !== accVal) return false;
+          if (catVal !== 'all' && e.category !== catVal) return false;
+          if (q) {
+            const hay = `${e.note} ${e.person} ${e.category} ${getAccountName(e.accountId)} ${e.date}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const tbody = document.getElementById('ledgerTableBody');
+        if (rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-500">No entries match your filters.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = rows.map(e => {
+          const meta = getEntryTypeMeta(e.type);
+          let statusHtml = '';
+          let quickAction = '';
+
+          if (e.type === 'lend') {
+            if (e.status === 'pending') {
+              statusHtml = `<span class="text-[11px] font-medium text-amber-600 ml-1">· Pending</span>`;
+              quickAction = `
+                <button data-settle-entry="${e.id}" data-new-status="recovered" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Recovered</button>
+                <button data-settle-entry="${e.id}" data-new-status="bad_debt" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-purple-50 text-purple-700 hover:bg-purple-100">Bad Debt</button>
+              `;
+            } else if (e.status === 'bad_debt') {
+              statusHtml = `<span class="text-[11px] font-medium text-purple-700 ml-1">· Bad Debt</span>`;
+              quickAction = `<button data-settle-entry="${e.id}" data-new-status="recovered" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Recovered</button>`;
+            } else {
+              statusHtml = `<span class="text-[11px] font-medium text-emerald-600 ml-1">· Recovered</span>`;
+            }
+          } else if (e.type === 'borrow') {
+            if (e.status === 'pending') {
+              statusHtml = `<span class="text-[11px] font-medium text-amber-600 ml-1">· Owed</span>`;
+              quickAction = `<button data-settle-entry="${e.id}" data-new-status="repaid" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Mark Repaid</button>`;
+            } else {
+              statusHtml = `<span class="text-[11px] font-medium text-emerald-600 ml-1">· Repaid</span>`;
+            }
+          } else if (e.type === 'bad_debt') {
+            if (e.status === 'recovered') {
+              statusHtml = `<span class="text-[11px] font-medium text-emerald-600 ml-1">· Recovered</span>`;
+            } else {
+              statusHtml = `<span class="text-[11px] font-medium text-purple-700 ml-1">· Unpaid</span>`;
+              quickAction = `<button data-settle-entry="${e.id}" data-new-status="recovered" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Recovered</button>`;
+            }
+          }
+
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${esc(e.date)}</td>
+              <td class="py-3 px-4">
+                <p class="font-medium text-slate-800">${esc(e.note || e.category)}</p>
+                ${e.person ? `<p class="text-xs text-slate-500">Person: <span class="font-semibold text-slate-700">${esc(e.person)}</span></p>` : ''}
+              </td>
+              <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${esc(e.category)}</td>
+              <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${esc(getAccountName(e.accountId))}</td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${meta.badge}">${meta.label}</span>
+                ${statusHtml}
+              </td>
+              <td class="py-3 px-4 text-right font-bold ${meta.textClass} whitespace-nowrap">${meta.sign}${formatMoney(e.amount)}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  ${quickAction}
+                  <button data-del-entry="${e.id}" aria-label="Delete entry" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      // ================= RENDER: INVESTMENTS =================
+      function renderInvestments() {
+        const inv = getInvestmentSummary();
+        document.getElementById('invKpiGrid').innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase">Total Invested</span>
+            <p class="text-2xl font-bold text-slate-900 mt-1.5">${formatMoney(inv.invested)}</p>
+            <p class="text-xs text-slate-500 mt-1">Across ${state.investments.length} holdings</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase">Current Value</span>
+            <p class="text-2xl font-bold text-slate-900 mt-1.5">${formatMoney(inv.current)}</p>
+            <p class="text-xs text-slate-500 mt-1">Live portfolio valuation</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase">Total Returns (P&amp;L)</span>
+            <p class="text-2xl font-bold ${inv.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-1.5">${inv.pnl >= 0 ? '+' : ''}${formatMoney(inv.pnl)}</p>
+            <p class="text-xs font-semibold ${inv.pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-1">${inv.pnl >= 0 ? '+' : ''}${inv.pnlPct}% overall</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <span class="text-xs font-semibold text-slate-500 uppercase">SIP Pace &amp; Avg %</span>
+            <p class="text-2xl font-bold text-sky-600 mt-1.5">${formatMoney(inv.monthlySip)}<span class="text-xs font-medium text-slate-400">/mo</span></p>
+            <p class="text-xs text-emerald-600 font-semibold mt-1">Portfolio Avg: ${inv.avgPct}% p.a.</p>
+          </div>
+        `;
+
+        // Group by asset class for charts
+        const classMap = {};
+        state.investments.forEach(item => {
+          if (!classMap[item.assetClass]) classMap[item.assetClass] = { invested: 0, current: 0 };
+          classMap[item.assetClass].invested += Number(item.invested || 0);
+          classMap[item.assetClass].current += Number(item.currentValue || 0);
+        });
+        const classes = Object.keys(classMap);
+
+        if (typeof Chart !== 'undefined') {
+          if (charts.invAlloc) charts.invAlloc.destroy();
+          charts.invAlloc = new Chart(document.getElementById('invAllocChart'), {
+            type: 'doughnut',
+            data: {
+              labels: classes.length ? classes : ['No Investments'],
+              datasets: [{
+                data: classes.length ? classes.map(c => classMap[c].current) : [1],
+                backgroundColor: classes.length ? classes.map(c => ASSET_COLORS[c] || '#64748b') : ['#e2e8f0'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 12 } } }
+            }
+          });
+
+          if (charts.invPerf) charts.invPerf.destroy();
+          charts.invPerf = new Chart(document.getElementById('invPerfChart'), {
+            type: 'bar',
+            data: {
+              labels: classes.map(c => c.split(' / ')[0]),
+              datasets: [
+                { label: 'Invested', data: classes.map(c => classMap[c].invested), backgroundColor: '#cbd5e1', borderRadius: 6 },
+                { label: 'Current Value', data: classes.map(c => classMap[c].current), backgroundColor: '#059669', borderRadius: 6 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'bottom', labels: { usePointStyle: true } } },
+              scales: {
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => formatMoney(v) } },
+                x: { grid: { display: false } }
+              }
+            }
+          });
+        }
+
+        // Table
+        const filterVal = document.getElementById('invClassFilter').value || 'all';
+        const filtered = state.investments.filter(i => filterVal === 'all' || i.assetClass === filterVal);
+        const tbody = document.getElementById('invTableBody');
+        // Populate Investment SIP Calculator dropdown
+        const linkSel = document.getElementById('invCalcLinkSelect');
+        const prevLink = linkSel.value || '';
+        linkSel.innerHTML = `<option value="">Standalone (Not linked to a holding)</option>` +
+          state.investments.map(item => `<option value="${item.id}">${esc(item.name)} (Current: ${formatMoney(item.currentValue)})</option>`).join('');
+        if (state.investments.some(x => x.id === prevLink)) linkSel.value = prevLink;
+        renderInvSipCalculator();
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-500">No investments in this category.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(i => {
+          const pnl = Number(i.currentValue || 0) - Number(i.invested || 0);
+          const pct = i.invested > 0 ? ((pnl / i.invested) * 100).toFixed(1) : '0.0';
+          const color = ASSET_COLORS[i.assetClass] || '#64748b';
+          const { freq, amt } = getSipDetails(i);
+          const sipLabel = freq === 'daily' && amt > 0
+            ? `${formatMoney(amt)}/day`
+            : (freq === 'monthly' && amt > 0 ? `${formatMoney(amt)}/mo` : '—');
+          const autoBadge = (i.autoAddSip && freq !== 'none' && amt > 0)
+            ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Auto</span>`
+            : '';
+          const avgText = (i.avgReturnPct !== '' && i.avgReturnPct !== undefined && i.avgReturnPct !== null)
+            ? `${Number(i.avgReturnPct).toFixed(1)}%`
+            : '—';
+
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-3 px-4">
+                <p class="font-semibold text-slate-900">${esc(i.name)}</p>
+                <p class="text-xs text-slate-500">${esc(i.platform || 'Direct')}</p>
+              </td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                  <span class="w-2 h-2 rounded-full" style="background:${color}"></span>${esc(i.assetClass)}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-right text-slate-700 whitespace-nowrap">${formatMoney(i.invested)}</td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900 whitespace-nowrap">${formatMoney(i.currentValue)}</td>
+              <td class="py-3 px-4 text-right font-semibold ${pnl >= 0 ? 'text-emerald-600' : 'text-rose-600'} whitespace-nowrap">${pnl >= 0 ? '+' : ''}${formatMoney(pnl)} (${pct}%)</td>
+              <td class="py-3 px-4 text-right font-medium text-slate-700 whitespace-nowrap">${avgText}</td>
+              <td class="py-3 px-4 text-right text-slate-700 whitespace-nowrap">${sipLabel}${autoBadge}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  ${freq !== 'none' && amt > 0 ? `<button data-add-sip-now="${i.id}" title="Add 1 SIP instalment now" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100">+1 SIP</button>` : ''}
+                  <button data-edit-inv="${i.id}" aria-label="Edit investment" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                  <button data-del-inv="${i.id}" aria-label="Delete investment" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      let invCalcFreq = 'daily';
+      function renderInvSipCalculator() {
+        document.querySelectorAll('.invsip-freq-btn').forEach(btn => {
+          const active = btn.dataset.invsipFreq === invCalcFreq;
+          btn.className = active
+            ? 'invsip-freq-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white text-emerald-700 shadow-sm'
+            : 'invsip-freq-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+        });
+        document.getElementById('invCalcAmtLabel').textContent = invCalcFreq === 'daily' ? 'Daily SIP Amount' : 'Monthly SIP Amount';
+
+        const sipAmt = Math.max(0, Number(document.getElementById('invCalcAmt').value) || 0);
+        const existing = Math.max(0, Number(document.getElementById('invCalcExisting').value) || 0);
+        const rate = Math.max(0, Number(document.getElementById('invCalcRate').value) || 0);
+        const years = Math.max(1, Math.min(35, Number(document.getElementById('invCalcYears').value) || 1));
+
+        const periodsPerYear = invCalcFreq === 'daily' ? 365 : 12;
+        const n = years * periodsPerYear;
+        const r = (rate / 100) / periodsPerYear;
+
+        const sipInvested = sipAmt * n;
+        const totalInvested = existing + sipInvested;
+        const existingFV = existing * Math.pow(1 + r, n);
+        const sipFV = r === 0 ? sipInvested : sipAmt * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
+        const totalValue = existingFV + sipFV;
+        const estReturns = Math.max(0, totalValue - totalInvested);
+
+        document.getElementById('invCalcInvestedOut').textContent = formatMoney(totalInvested);
+        document.getElementById('invCalcReturnsOut').textContent = formatMoney(estReturns);
+        document.getElementById('invCalcTotalOut').textContent = formatMoney(totalValue);
+      }
+
+      // ================= RENDER: TOOLS =================
+      function renderTools() {
+        const expInput = document.getElementById('monthlyExpenseInput');
+        expInput.value = state.monthlyExpenseTarget || 35000;
+        const monthlyExp = Math.max(1, Number(expInput.value) || 35000);
+        const liquidTotal = state.accounts.reduce((s, a) => s + Math.max(0, getAccountBalance(a.id)), 0);
+        const months = (liquidTotal / monthlyExp).toFixed(1);
+        const target6m = monthlyExp * 6;
+        const pct = Math.min(100, Math.round((liquidTotal / target6m) * 100));
+
+        document.getElementById('runwayOutput').innerHTML = `
+          <div class="flex items-baseline justify-between">
+            <span class="text-sm font-semibold text-slate-700">Liquid Runway</span>
+            <span class="text-2xl font-extrabold text-emerald-600">${months} months</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+            <div class="bg-emerald-600 h-2.5 rounded-full" style="width:${pct}%"></div>
+          </div>
+          <p class="text-xs text-slate-500">Liquid balances: <strong>${formatMoney(liquidTotal)}</strong> · 6-month ideal safety net: <strong>${formatMoney(target6m)}</strong></p>
+        `;
+
+        renderQuickSip();
+        document.getElementById('sbUrlInput').value = cloudCfg.url || '';
+        document.getElementById('sbKeyInput').value = cloudCfg.key || '';
+        document.getElementById('sbSyncKeyInput').value = cloudCfg.syncKey || '';
+        updateCloudUI(isCloudConfigured() ? (cloudStatus === 'error' ? 'error' : 'connected') : 'local');
+      }
+
+      function renderQuickSip() {
+        const p = Math.max(0, Number(document.getElementById('sipAmt').value) || 0);
+        const r = Math.max(0, Number(document.getElementById('sipRate').value) || 0);
+        const y = Math.max(1, Number(document.getElementById('sipYears').value) || 1);
+        const m = y * 12;
+        const i = (r / 100) / 12;
+        const invested = p * m;
+        const total = i === 0 ? invested : p * ((Math.pow(1 + i, m) - 1) / i) * (1 + i);
+        const gain = Math.max(0, total - invested);
+
+        document.getElementById('sipResultBox').innerHTML = `
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+            <p class="text-[11px] text-slate-500">Invested</p>
+            <p class="text-sm font-bold text-slate-900 mt-0.5 truncate">${formatMoney(invested)}</p>
+          </div>
+          <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200/70">
+            <p class="text-[11px] text-emerald-700">Est. Gain</p>
+            <p class="text-sm font-bold text-emerald-700 mt-0.5 truncate">${formatMoney(gain)}</p>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-3 text-white">
+            <p class="text-[11px] text-slate-300">Future Value</p>
+            <p class="text-sm font-bold mt-0.5 truncate">${formatMoney(total)}</p>
+          </div>
+        `;
+      }
+
+      // ================= MODALS =================
+      function openEntryModal(defaultType = 'credit') {
+        const form = document.getElementById('entryForm');
+        form.reset();
+        document.getElementById('entryDate').value = new Date().toISOString().slice(0, 10);
+        const r = form.querySelector(`input[name="entryType"][value="${defaultType}"]`);
+        if (r) r.checked = true;
+
+        const accSel = document.getElementById('entryAccount');
+        accSel.innerHTML = state.accounts.length === 0
+          ? `<option value="">No Account</option>`
+          : state.accounts.map(a => `<option value="${a.id}">${esc(a.name)} (${esc(a.type)})</option>`).join('');
+        syncEntryPersonVisibility(defaultType);
+        document.getElementById('entryModal').classList.remove('hidden');
+      }
+
+      function syncEntryPersonVisibility(type) {
+        const wrap = document.getElementById('entryPersonWrap');
+        const personInp = document.getElementById('entryPerson');
+        const catSel = document.getElementById('entryCategory');
+        const needsPerson = ['lend', 'borrow', 'bad_debt'].includes(type);
+        wrap.classList.toggle('hidden', !needsPerson);
+        personInp.required = needsPerson;
+        if (type === 'bad_debt') catSel.value = 'Bad Debt (Friends)';
+        else if (type === 'lend' || type === 'borrow') catSel.value = 'Friends & Personal Loan';
+        else if (type === 'credit') catSel.value = 'Salary & Income';
+        else catSel.value = 'Groceries & Food';
+      }
+
+      function openInvModal(item = null) {
+        const form = document.getElementById('invForm');
+        form.reset();
+        document.getElementById('invEditId').value = item ? item.id : '';
+        document.getElementById('invModalTitle').textContent = item ? 'Edit Investment' : 'Add Investment';
+        if (item) {
+          const { freq, amt } = getSipDetails(item);
+          document.getElementById('invName').value = item.name;
+          document.getElementById('invClass').value = item.assetClass;
+          document.getElementById('invPlatform').value = item.platform || '';
+          document.getElementById('invInvested').value = item.invested;
+          document.getElementById('invCurrent').value = item.currentValue;
+          document.getElementById('invSipFreq').value = freq;
+          document.getElementById('invSip').value = amt;
+          document.getElementById('invAvgPct').value = (item.avgReturnPct !== undefined && item.avgReturnPct !== null) ? item.avgReturnPct : '';
+          document.getElementById('invAutoAdd').checked = Boolean(item.autoAddSip);
+        } else {
+          document.getElementById('invSipFreq').value = 'none';
+          document.getElementById('invAutoAdd').checked = false;
+        }
+        document.getElementById('invModal').classList.remove('hidden');
+      }
+
+      // ================= EVENT BINDINGS =================
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jump)));
+      document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+
+      document.getElementById('currencySelect').addEventListener('change', (e) => {
+        state.currency = e.target.value;
+        saveState();
+        renderActiveTab();
+        showToast('Currency set to ' + state.currency);
+      });
+
+      document.getElementById('headerQuickEntryBtn').addEventListener('click', () => openEntryModal('credit'));
+      document.getElementById('ledgerAddEntryBtn').addEventListener('click', () => openEntryModal(ledgerTypeFilter === 'all' ? 'debit' : ledgerTypeFilter));
+      function openAccountModal(acc = null) {
+        const form = document.getElementById('accountForm');
+        form.reset();
+        document.getElementById('accEditId').value = acc ? acc.id : '';
+        document.getElementById('accountModalTitle').textContent = acc ? 'Edit Account' : 'Add Account';
+        document.getElementById('accSubmitBtn').textContent = acc ? 'Update Account' : 'Add Account';
+        if (acc) {
+          document.getElementById('accName').value = acc.name;
+          document.getElementById('accType').value = acc.type;
+          document.getElementById('accOpening').value = acc.openingBalance || 0;
+        }
+        document.getElementById('accountModal').classList.remove('hidden');
+      }
+
+      document.getElementById('openAddAccountBtn').addEventListener('click', () => openAccountModal(null));
+      document.querySelectorAll('[data-open-add-account]').forEach(btn => {
+        btn.addEventListener('click', () => openAccountModal(null));
+      });
+      document.getElementById('openAddInvBtn').addEventListener('click', () => openInvModal(null));
+
+      // 365-Day events
+      document.getElementById('d365AccountSelect').addEventListener('change', (e) => {
+        state.daily365.targetAccountId = e.target.value;
+        saveState();
+        showToast('365-Day savings linked to ' + getAccountName(e.target.value));
+      });
+
+      document.getElementById('d365MarkNextBtn').addEventListener('click', () => {
+        const marked = state.daily365.markedDays || {};
+        for (let d = 1; d <= 365; d++) {
+          if (!marked[String(d)]) {
+            toggleDay365(d);
+            return;
+          }
+        }
+        showToast('All 365 days are already completed!');
+      });
+
+      document.getElementById('d365ToggleSpecificBtn').addEventListener('click', () => {
+        const val = Number(document.getElementById('d365JumpInput').value);
+        if (!Number.isInteger(val) || val < 1 || val > 365) {
+          showToast('Enter a valid day/amount between 1 and 365');
+          return;
+        }
+        toggleDay365(val);
+        document.getElementById('d365JumpInput').value = '';
+      });
+
+      document.querySelectorAll('.d365-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          d365Filter = btn.dataset.d365Filter;
+          document.querySelectorAll('.d365-filter-btn').forEach(b => {
+            const active = b.dataset.d365Filter === d365Filter;
+            b.className = active
+              ? 'd365-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white'
+              : 'd365-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+          });
+          renderDaily365();
+        });
+      });
+
+      document.getElementById('d365RangeSelect').addEventListener('change', renderDaily365);
+
+      // Delegated clicks for 365 grid, ledger, accounts, investments
+      document.addEventListener('click', (e) => {
+        const dayBtn = e.target.closest('[data-day]');
+        if (dayBtn) {
+          toggleDay365(Number(dayBtn.dataset.day));
+          return;
+        }
+
+        const settleBtn = e.target.closest('[data-settle-entry]');
+        if (settleBtn) {
+          const id = settleBtn.dataset.settleEntry;
+          const newStatus = settleBtn.dataset.newStatus;
+          const entry = state.entries.find(x => x.id === id);
+          if (!entry) return;
+          entry.status = newStatus;
+          if (newStatus === 'bad_debt') entry.type = 'bad_debt';
+          saveState();
+          renderLedger();
+          showToast('Entry updated to ' + newStatus.replace('_', ' '));
+          return;
+        }
+
+        const delEntryBtn = e.target.closest('[data-del-entry]');
+        if (delEntryBtn) {
+          const entry = state.entries.find(x => x.id === delEntryBtn.dataset.delEntry);
+          if (!entry) return;
+          openConfirm('Delete Entry?', `Delete "${entry.note || entry.category}" (${formatMoney(entry.amount)})?`, () => {
+            state.entries = state.entries.filter(x => x.id !== entry.id);
+            saveState();
+            renderLedger();
+            showToast('Entry deleted');
+          });
+          return;
+        }
+
+        const editAccBtn = e.target.closest('[data-edit-acc]');
+        if (editAccBtn) {
+          const acc = state.accounts.find(x => x.id === editAccBtn.dataset.editAcc);
+          if (acc) openAccountModal(acc);
+          return;
+        }
+
+        const delAccBtn = e.target.closest('[data-del-acc]');
+        if (delAccBtn) {
+          const acc = state.accounts.find(x => x.id === delAccBtn.dataset.delAcc);
+          if (!acc) return;
+          openConfirm('Delete Account?', `Delete "${acc.name}" (${formatMoney(getAccountBalance(acc.id))})? Its past entries will remain in your ledger history.`, () => {
+            state.accounts = state.accounts.filter(x => x.id !== acc.id);
+            if (state.daily365.targetAccountId === acc.id) {
+              state.daily365.targetAccountId = state.accounts.length > 0 ? state.accounts[0].id : '';
+            }
+            saveState();
+            renderActiveTab();
+            showToast(`Deleted "${acc.name}"`);
+          });
+          return;
+        }
+
+        const addSipNowBtn = e.target.closest('[data-add-sip-now]');
+        if (addSipNowBtn) {
+          const item = state.investments.find(x => x.id === addSipNowBtn.dataset.addSipNow);
+          if (!item) return;
+          const { freq, amt } = getSipDetails(item);
+          if (amt <= 0) return;
+          item.invested = Number(item.invested || 0) + amt;
+          item.currentValue = Number(item.currentValue || 0) + amt;
+          item.lastAutoAddedDate = new Date().toISOString().slice(0, 10);
+          saveState();
+          renderInvestments();
+          showToast(`Added ${formatMoney(amt)} (${freq === 'daily' ? 'Daily' : 'Monthly'} SIP) to ${item.name}`);
+          return;
+        }
+
+        const editInvBtn = e.target.closest('[data-edit-inv]');
+        if (editInvBtn) {
+          const item = state.investments.find(x => x.id === editInvBtn.dataset.editInv);
+          if (item) openInvModal(item);
+          return;
+        }
+
+        const delInvBtn = e.target.closest('[data-del-inv]');
+        if (delInvBtn) {
+          const item = state.investments.find(x => x.id === delInvBtn.dataset.delInv);
+          if (!item) return;
+          openConfirm('Delete Investment?', `Remove "${item.name}" from your portfolio?`, () => {
+            state.investments = state.investments.filter(x => x.id !== item.id);
+            saveState();
+            renderInvestments();
+            showToast('Investment removed');
+          });
+        }
+      });
+
+      // Ledger Filters
+      document.querySelectorAll('.ltype-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ledgerTypeFilter = btn.dataset.ltype;
+          document.querySelectorAll('.ltype-btn').forEach(b => {
+            const active = b.dataset.ltype === ledgerTypeFilter;
+            b.className = active
+              ? 'ltype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white'
+              : 'ltype-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+          });
+          renderLedgerTable();
+        });
+      });
+
+      ['ledgerSearchInput', 'ledgerAccountFilter', 'ledgerCategoryFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderLedgerTable);
+        document.getElementById(id).addEventListener('change', renderLedgerTable);
+      });
+
+      // Investment Filter & SIP Calculator Events
+      document.getElementById('invClassFilter').addEventListener('change', renderInvestments);
+
+      document.querySelectorAll('.invsip-freq-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          invCalcFreq = btn.dataset.invsipFreq;
+          document.getElementById('invCalcAmt').value = invCalcFreq === 'daily' ? 200 : 5000;
+          renderInvSipCalculator();
+        });
+      });
+
+      ['invCalcAmt', 'invCalcExisting', 'invCalcRate', 'invCalcYears'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderInvSipCalculator);
+      });
+
+      document.getElementById('invCalcLinkSelect').addEventListener('change', (e) => {
+        const item = state.investments.find(x => x.id === e.target.value);
+        if (!item) {
+          document.getElementById('invCalcExisting').value = 0;
+          renderInvSipCalculator();
+          return;
+        }
+        const { freq, amt } = getSipDetails(item);
+        document.getElementById('invCalcExisting').value = Math.round(item.currentValue || 0);
+        if (freq === 'daily' || freq === 'monthly') {
+          invCalcFreq = freq;
+          document.getElementById('invCalcAmt').value = amt || (freq === 'daily' ? 200 : 5000);
+        }
+        if (item.avgReturnPct !== '' && item.avgReturnPct !== undefined && item.avgReturnPct !== null) {
+          document.getElementById('invCalcRate').value = item.avgReturnPct;
+        }
+        document.getElementById('invCalcAutoToggle').checked = Boolean(item.autoAddSip);
+        renderInvSipCalculator();
+      });
+
+      document.getElementById('invCalcUsePortfolioAvgBtn').addEventListener('click', () => {
+        const inv = getInvestmentSummary();
+        document.getElementById('invCalcRate').value = Number(inv.avgPct) || 12;
+        renderInvSipCalculator();
+        showToast(`Applied portfolio avg return (${inv.avgPct}%)`);
+      });
+
+      document.getElementById('invCalcApplyBtn').addEventListener('click', () => {
+        const linkId = document.getElementById('invCalcLinkSelect').value;
+        const sipAmt = Math.max(0, Number(document.getElementById('invCalcAmt').value) || 0);
+        const avgPct = Number(document.getElementById('invCalcRate').value);
+        const autoAdd = document.getElementById('invCalcAutoToggle').checked;
+
+        if (!linkId) {
+          showToast('Select an existing investment above to save this SIP & Avg %');
+          return;
+        }
+        const item = state.investments.find(x => x.id === linkId);
+        if (!item) return;
+
+        item.sipFreq = sipAmt > 0 ? invCalcFreq : 'none';
+        item.sipAmount = sipAmt;
+        item.monthlySip = invCalcFreq === 'daily' ? sipAmt * 30 : sipAmt;
+        item.avgReturnPct = Number.isFinite(avgPct) ? avgPct : '';
+        item.autoAddSip = sipAmt > 0 && autoAdd;
+        if (item.autoAddSip) item.lastAutoAddedDate = new Date().toISOString().slice(0, 10);
+
+        saveState();
+        renderInvestments();
+        showToast(`Saved ${invCalcFreq === 'daily' ? 'Daily' : 'Monthly'} SIP & ${avgPct}% Avg to ${item.name}`);
+      });
+
+      document.getElementById('invSyncAutoSipBtn').addEventListener('click', () => {
+        syncAutoAddSips(true);
+        renderInvestments();
+      });
+
+      // Forms
+      document.querySelectorAll('input[name="entryType"]').forEach(r => {
+        r.addEventListener('change', (e) => syncEntryPersonVisibility(e.target.value));
+      });
+
+      document.getElementById('entryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = document.querySelector('input[name="entryType"]:checked').value;
+        const amount = Number(document.getElementById('entryAmount').value);
+        if (!amount || amount <= 0) return;
+
+        const status = (type === 'lend' || type === 'borrow') ? 'pending' : (type === 'bad_debt' ? 'bad_debt' : 'completed');
+        state.entries.unshift({
+          id: 'e_' + Date.now(),
+          date: document.getElementById('entryDate').value,
+          type,
+          accountId: document.getElementById('entryAccount').value,
+          category: document.getElementById('entryCategory').value,
+          person: document.getElementById('entryPerson').value.trim(),
+          note: document.getElementById('entryNote').value.trim(),
+          amount,
+          status
+        });
+        saveState();
+        closeModal('entryModal');
+        renderActiveTab();
+        showToast('Ledger entry saved');
+      });
+
+      document.getElementById('accountForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('accEditId').value;
+        const payload = {
+          name: document.getElementById('accName').value.trim(),
+          type: document.getElementById('accType').value,
+          openingBalance: Number(document.getElementById('accOpening').value) || 0
+        };
+        if (editId) {
+          const idx = state.accounts.findIndex(a => a.id === editId);
+          if (idx !== -1) state.accounts[idx] = Object.assign({}, state.accounts[idx], payload);
+          showToast('Account updated');
+        } else {
+          const newAcc = Object.assign({ id: 'acc_' + Date.now() }, payload);
+          state.accounts.push(newAcc);
+          showToast('Account added');
+        }
+        saveState();
+        closeModal('accountModal');
+        renderActiveTab();
+      });
+
+      document.getElementById('invForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('invEditId').value;
+        const sipFreq = document.getElementById('invSipFreq').value;
+        const sipAmount = sipFreq === 'none' ? 0 : (Number(document.getElementById('invSip').value) || 0);
+        const avgRaw = document.getElementById('invAvgPct').value;
+        const avgReturnPct = avgRaw === '' ? '' : Number(avgRaw);
+        const autoAddSip = sipFreq !== 'none' && sipAmount > 0 && document.getElementById('invAutoAdd').checked;
+        const payload = {
+          name: document.getElementById('invName').value.trim(),
+          assetClass: document.getElementById('invClass').value,
+          platform: document.getElementById('invPlatform').value.trim(),
+          invested: Number(document.getElementById('invInvested').value) || 0,
+          currentValue: Number(document.getElementById('invCurrent').value) || 0,
+          sipFreq,
+          sipAmount,
+          monthlySip: sipFreq === 'daily' ? sipAmount * 30 : (sipFreq === 'monthly' ? sipAmount : 0),
+          avgReturnPct,
+          autoAddSip,
+          lastAutoAddedDate: autoAddSip ? new Date().toISOString().slice(0, 10) : ''
+        };
+        if (editId) {
+          const idx = state.investments.findIndex(x => x.id === editId);
+          if (idx !== -1) state.investments[idx] = Object.assign({}, state.investments[idx], payload);
+          showToast('Investment updated');
+        } else {
+          state.investments.push(Object.assign({ id: 'i_' + Date.now() }, payload));
+          showToast('Investment added');
+        }
+        saveState();
+        closeModal('invModal');
+        renderInvestments();
+      });
+
+      // Confirm Modal
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => closeModal('confirmModal'));
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        closeModal('confirmModal');
+        if (typeof confirmCb === 'function') confirmCb();
+        confirmCb = null;
+      });
+
+      // Tools Listeners
+      document.getElementById('monthlyExpenseInput').addEventListener('input', (e) => {
+        state.monthlyExpenseTarget = Math.max(1000, Number(e.target.value) || 35000);
+        saveState();
+        renderTools();
+      });
+      ['sipAmt', 'sipRate', 'sipYears'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderQuickSip);
+      });
+
+      // Export / Import / Reset
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'savipro-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('SaviPro JSON backup exported');
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed.accounts) || !Array.isArray(parsed.entries)) throw new Error('Invalid');
+            state = Object.assign(getDefaultState(), parsed);
+            saveState();
+            renderActiveTab();
+            showToast('Backup restored successfully');
+          } catch (err) {
+            showToast('Invalid backup file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const header = ['Date', 'Type', 'Status', 'Account', 'Category', 'Person', 'Note', 'Amount'];
+        const lines = [header.join(',')];
+        state.entries.forEach(e => {
+          const row = [e.date, e.type, e.status, getAccountName(e.accountId), e.category, e.person, e.note, e.amount]
+            .map(v => '"' + String(v || '').replace(/"/g, '""') + '"');
+          lines.push(row.join(','));
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'savipro-ledger.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Ledger CSV exported');
+      });
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        openConfirm('Reset SaviPro Data?', 'This will restore the default sample accounts, 365-day progress, ledger, and investments.', () => {
+          state = getDefaultState();
+          saveState();
+          renderActiveTab();
+          showToast('Sample data restored');
+        });
+      });
+
+      // Cloud Sync Events
+      document.getElementById('headerSyncPill').addEventListener('click', () => switchTab('tools'));
+
+      document.getElementById('cloudConnectBtn').addEventListener('click', async () => {
+        const url = document.getElementById('sbUrlInput').value.trim();
+        const key = document.getElementById('sbKeyInput').value.trim();
+        const syncKey = document.getElementById('sbSyncKeyInput').value.trim();
+        if (!url.startsWith('https://')) {
+          updateCloudUI('error', 'Supabase Project URL must start with https://');
+          return;
+        }
+        if (!key || !syncKey) {
+          updateCloudUI('error', 'Please fill in Supabase URL, Anon Key, and your Private Sync ID.');
+          return;
+        }
+        cloudCfg = { url, key, syncKey, lastSynced: cloudCfg.lastSynced || '' };
+        saveCloudCfg();
+        await pullFromCloud(true, false);
+      });
+
+      document.getElementById('cloudPushBtn').addEventListener('click', () => pushToCloud(true));
+      document.getElementById('cloudPullBtn').addEventListener('click', () => pullFromCloud(true, false));
+
+      document.getElementById('cloudDisconnectBtn').addEventListener('click', () => {
+        cloudCfg = { url: '', key: '', syncKey: '', lastSynced: '' };
+        saveCloudCfg();
+        document.getElementById('sbUrlInput').value = '';
+        document.getElementById('sbKeyInput').value = '';
+        document.getElementById('sbSyncKeyInput').value = '';
+        updateCloudUI('local');
+        showToast('Cloud sync disconnected (local data kept)');
+      });
+
+      document.getElementById('copySqlBtn').addEventListener('click', () => {
+        const sql = document.getElementById('sbSqlCode').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(sql).then(() => showToast('SQL copied to clipboard')).catch(() => fallbackCopy(sql));
+        } else {
+          fallbackCopy(sql);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('SQL copied to clipboard'); } catch (e) { showToast('Select and copy SQL manually'); }
+        document.body.removeChild(ta);
+      }
+
+      // Boot
+      syncAutoAddSips(false);
+      updateCloudUI(isCloudConfigured() ? 'connected' : 'local');
+      switchTab(state.activeTab || 'overview');
+      if (isCloudConfigured()) {
+        pullFromCloud(false, true);
+      }
+    })();
+  </script>
+</body>
+</html>
